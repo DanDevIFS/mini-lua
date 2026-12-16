@@ -1,1 +1,21 @@
+-- Exemplo de programa escrito em Mini-Lua
+inteiro idade = 20;
+real altura = 1.75;
+texto nome = "Maria";
 
+escreva("Digite sua idade:");
+leia(idade);
+
+se idade >= 18 && idade < 65 do
+    escreva("Adulto: ", nome);
+senao
+    escreva("Fora da faixa adulta");
+end
+
+enquanto idade < 21 do
+    idade = idade + 1;
+end
+
+para contador = 1, 3, 1 do
+    escreva("Contagem: ", contador);
+end
