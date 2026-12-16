@@ -193,7 +193,7 @@ local idade, pontos = 20, 100
 
 Exemplo 4 - Read() sem utilizar io:
 
-local nome = io.read()
+local nome = read()
 
 Exemplo 5 - Virgula sem expressão apos:
 
