@@ -1,0 +1,217 @@
+GRAMATICA BNF — MINI-LUA (BLOCOS DO/END)
+========================================
+
+1. ESCOPO E CONVENCOES
+----------------------
+Mini-Lua e uma linguagem-fonte didatica inspirada na sintaxe de Lua, com
+palavras-chave em portugues e blocos delimitados por DO/END.
+
+O subconjunto contempla:
+- declaracao tipada e atribuicao de variaveis;
+- tipos inteiros, reais e texto;
+- entrada (leia) e saida (escreva);
+- operacoes aritmeticas, relacionais e logicas;
+- condicional SE/SENAO;
+- repeticoes ENQUANTO e PARA numerico.
+
+Fora do escopo obrigatorio: funcoes definidas pelo programador, vetores,
+matrizes, tabelas, structs/classes, ponteiros, alocacao dinamica manual,
+repeat-until, for generico, break e concatenacao de strings.
+
+Convencoes da linguagem:
+- palavras-chave sao escritas em minusculas e sem acentos;
+- declaracoes usam um tipo seguido do identificador: inteiro idade = 20;
+- comandos simples terminam obrigatoriamente com ponto e virgula;
+- blocos de controle usam DO e END; SENAO e opcional em SE;
+- a entrada usa leia(identificador);
+- a saida usa escreva(expressao, ...);
+- operadores logicos sao &&, || e !;
+- operador de diferenca e !=;
+- comentarios de linha com -- e comentarios de bloco com --[[ ... ]]
+  sao ignorados pelo analisador lexico;
+- identificadores aceitam letras ASCII, digitos e underscore, mas nao
+  podem comecar por digito;
+- strings podem usar aspas simples ou duplas e escapes suportados pelo lexico.
+
+Notacao e integracao com o analisador lexico:
+- nomes entre < > sao nao-terminais;
+- categorias em MAIUSCULAS representam tipos de tokens emitidos pelo lexer;
+- ε representa sequencia vazia;
+- nesta versao, os terminais da BNF sao escritos pelo nome do tipo de
+  token emitido pelo lexer; o campo lexema preserva o texto original;
+- EOF representa o fim da entrada e nao e escrito no codigo-fonte.
+
+2. GRAMATICA BNF
+----------------
+
+2.1. Programa, blocos e comandos
+
+<programa> ::= <bloco> EOF
+<bloco> ::= <lista-comandos>
+<lista-comandos> ::= <comando> <lista-comandos> | ε
+
+<comando> ::= <declaracao> PONTO_E_VIRGULA
+            | <atribuicao> PONTO_E_VIRGULA
+            | <entrada> PONTO_E_VIRGULA
+            | <saida> PONTO_E_VIRGULA
+            | <condicional>
+            | <repeticao>
+
+2.2. Variaveis, tipos, declaracao e atribuicao
+
+<tipo> ::= KW_INTEIRO | KW_REAL | KW_TEXTO
+<declaracao> ::= <tipo> IDENTIFICADOR <inicializacao-opcional>
+<inicializacao-opcional> ::= OP_ATRIBUICAO <expressao> | ε
+<atribuicao> ::= IDENTIFICADOR OP_ATRIBUICAO <expressao>
+
+Cada declaracao introduz exatamente uma variavel. A verificacao de
+compatibilidade entre o tipo declarado e o valor atribuido pertence a
+analise semantica.
+
+2.3. Entrada e saida
+
+<entrada> ::= KW_LEIA PARENTESE_ESQUERDO IDENTIFICADOR PARENTESE_DIREITO
+<saida> ::= KW_ESCREVA PARENTESE_ESQUERDO <argumentos-opcionais> PARENTESE_DIREITO
+<argumentos-opcionais> ::= <lista-expressoes> | ε
+<lista-expressoes> ::= <expressao> <continua-lista-expressoes>
+<continua-lista-expressoes> ::= VIRGULA <expressao> <continua-lista-expressoes> | ε
+
+2.4. Estruturas de controle
+
+<condicional> ::= KW_SE <expressao> KW_DO <bloco> <senao-opcional> KW_END
+<senao-opcional> ::= KW_SENAO <bloco> | ε
+
+<repeticao> ::= <repeticao-enquanto> | <repeticao-para>
+<repeticao-enquanto> ::= KW_ENQUANTO <expressao> KW_DO <bloco> KW_END
+<repeticao-para> ::= KW_PARA IDENTIFICADOR OP_ATRIBUICAO <expressao>
+                     VIRGULA <expressao> <passo-opcional> KW_DO <bloco> KW_END
+<passo-opcional> ::= VIRGULA <expressao> | ε
+
+O PARA e numerico: a primeira expressao indica o inicio, a segunda o
+limite e a terceira (opcional) o passo. A verificacao de que os valores
+sao numericos pertence a analise semantica.
+
+2.5. Expressoes e precedencia
+
+Da menor para a maior precedencia:
+1. || (OU logico)
+2. && (E logico)
+3. operadores relacionais
+4. + e - (aditivos)
+5. * e / (multiplicativos)
+6. ! e - unarios
+7. valores e expressoes entre parenteses
+
+<expressao> ::= <expressao-ou>
+<expressao-ou> ::= <expressao-e> <continua-ou>
+<continua-ou> ::= OP_OU <expressao-e> <continua-ou> | ε
+<expressao-e> ::= <comparacao> <continua-e>
+<continua-e> ::= OP_E <comparacao> <continua-e> | ε
+<comparacao> ::= <expressao-aditiva> <parte-relacional>
+<parte-relacional> ::= <operador-relacional> <expressao-aditiva> | ε
+<operador-relacional> ::= OP_MAIOR | OP_MENOR | OP_MAIOR_IGUAL
+                         | OP_MENOR_IGUAL | OP_IGUAL | OP_DIFERENTE
+<expressao-aditiva> ::= <expressao-multiplicativa> <continua-aditiva>
+<continua-aditiva> ::= OP_SOMA <expressao-multiplicativa> <continua-aditiva>
+                     | OP_SUBTRACAO <expressao-multiplicativa> <continua-aditiva>
+                     | ε
+<expressao-multiplicativa> ::= <expressao-unaria> <continua-multiplicativa>
+<continua-multiplicativa> ::= OP_MULTIPLICACAO <expressao-unaria> <continua-multiplicativa>
+                            | OP_DIVISAO <expressao-unaria> <continua-multiplicativa>
+                            | ε
+<expressao-unaria> ::= OP_NAO <expressao-unaria>
+                     | OP_SUBTRACAO <expressao-unaria>
+                     | <valor>
+<valor> ::= NUMERO_INTEIRO | NUMERO_REAL | STRING | IDENTIFICADOR
+          | PARENTESE_ESQUERDO <expressao> PARENTESE_DIREITO
+
+As producoes de cauda representam cadeias de operadores. Na construcao
+posterior da arvore sintatica, OP_OU, OP_E, adicao, subtracao,
+multiplicacao e divisao devem ser agrupados da esquerda para a direita.
+Operadores unarios sao agrupados da direita para a esquerda.
+Comparacoes encadeadas nao fazem parte deste subconjunto.
+
+2.6. Tokens lexicos
+
+O analisador lexico emite as seguintes categorias (alem dos lexemas
+literais e pontuacao):
+
+Palavras-chave:
+KW_INTEIRO, KW_REAL, KW_TEXTO, KW_LEIA, KW_ESCREVA,
+KW_SE, KW_SENAO, KW_ENQUANTO, KW_PARA, KW_DO, KW_END.
+
+Identificadores e literais:
+IDENTIFICADOR, NUMERO_INTEIRO, NUMERO_REAL, STRING.
+
+Operadores:
+OP_ATRIBUICAO, OP_SOMA, OP_SUBTRACAO, OP_MULTIPLICACAO,
+OP_DIVISAO, OP_MAIOR, OP_MENOR, OP_MAIOR_IGUAL,
+OP_MENOR_IGUAL, OP_IGUAL, OP_DIFERENTE, OP_E, OP_OU, OP_NAO.
+
+Pontuacao:
+PARENTESE_ESQUERDO, PARENTESE_DIREITO, VIRGULA, PONTO_E_VIRGULA.
+
+Todas as pontuacoes acima sao usadas na BNF pelo nome do token, nao pelo
+lexema entre aspas. Assim, a BNF e a saida do lexer compartilham os mesmos
+nomes de categorias para palavras-chave, operadores e pontuacao.
+
+O lexer tambem emite EOF ao terminar a entrada.
+
+3. EXEMPLO VALIDO
+-----------------
+
+inteiro idade = 20;
+real altura = 1.75;
+texto nome = "Maria";
+
+escreva("Digite sua idade:");
+leia(idade);
+
+se idade >= 18 && idade < 65 do
+    escreva("Adulto: ", nome);
+senao
+    escreva("Fora da faixa adulta");
+end
+
+enquanto idade < 21 do
+    idade = idade + 1;
+end
+
+para contador = 1, 3, 1 do
+    escreva("Contagem: ", contador);
+end
+
+4. EXEMPLOS INVALIDOS
+---------------------
+
+1) Tipo nao declarado na linguagem:
+   int idade = 20;
+
+2) Declaracao de duas variaveis na mesma instrucao:
+   inteiro idade, pontos;
+
+3) Comando de saida sem parenteses:
+   escreva "Ola";
+
+4) Entrada sem identificador:
+   leia();
+
+5) Atribuicao sem expressao:
+   idade = ;
+
+6) Condicional sem DO:
+   se idade >= 18
+       escreva("Maior");
+   end
+
+7) Enquanto sem END:
+   enquanto idade < 18 do
+       idade = idade + 1;
+
+8) Operador diferente nao reconhecido nesta linguagem:
+   se idade ~= 18 do
+       escreva("Diferente");
+   end
+
+Esses exemplos sao invalidos segundo esta BNF. A verificacao de tipos,
+variaveis declaradas e outros significados pertence a analise semantica.

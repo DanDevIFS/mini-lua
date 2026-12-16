@@ -1,0 +1,4 @@
+-- Exemplos separados por comentarios; este arquivo deve falhar lexicalmente
+inteiro idade = 20;
+escreva("Idade:", idade);
+@ -- caractere nao reconhecido pelo lexer
