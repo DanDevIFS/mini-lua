@@ -126,8 +126,17 @@ Da menor para a maior precedencia nesta versao:
 <inteiro> ::= <digito> | <digito> <inteiro>
 <digitos> ::= <digito> | <digito> <digitos>
 <digito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
-<letra> ::= "a" | "b" | ... | "z" | "A" | "B" | ... | "Z"
-<string> ::= <cadeia-entre-aspas-duplas> | <cadeia-entre-aspas-simples>
+<letra> ::= "a" | "b" | "c" | "d" | "e" | "f"
+          | "g" | "h" | "i" | "j" | "k" | "l"
+          | "m" | "n" | "o" | "p" | "q" | "r"
+          | "s" | "t" | "u" | "v" | "w" | "x"
+          | "y" | "z"
+          | "A" | "B" | "C" | "D" | "E" | "F"
+          | "G" | "H" | "I" | "J" | "K" | "L"
+          | "M" | "N" | "O" | "P" | "Q" | "R"
+          | "S" | "T" | "U" | "V" | "W" | "X"
+          | "Y" | "Z"
+<string> ::= STRING
 
 As strings podem conter caracteres comuns e escapes reconhecidos pelo
 lexico, sem aspa delimitadora nao escapada nem quebra de linha literal.
@@ -170,9 +179,9 @@ print("Idade seguinte:", proxima)
 4. EXEMPLOS INVALIDOS
 -------------------------------------------
 
-Exemplo 1 - Palavra Reservada(int):
+Exemplo 1 - Print sem parenteses:
 
-int idade = 20
+print"Ola, Mundo!"
 
 
 
