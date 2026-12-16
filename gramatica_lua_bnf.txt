@@ -95,9 +95,11 @@ Da menor para a maior precedencia nesta versao:
 <expressao> ::= <expressao-or>
 <expressao-or> ::= <expressao-and> <continua-or>
 <continua-or> ::= "or" <expressao-and> <continua-or> | ε
-<expressao-and> ::= <expressao-not> <continua-and>
-<continua-and> ::= "and" <expressao-not> <continua-and> | ε
-<expressao-not> ::= "not" <expressao-not> | <comparacao>
+<expressao-and> ::= <comparacao> <continua-and>
+<continua-and> ::= "and" <comparacao> <continua-and> | ε
+<expressao-unaria> ::= "not" <expressao-unaria>
+                     | "-" <expressao-unaria>
+                     | <valor>
 <comparacao> ::= <expressao-concatenacao> <continua-comparacao>
 <continua-comparacao> ::= <operador-relacional> <expressao-concatenacao> | ε
 <expressao-concatenacao> ::= <expressao-aditiva> <continua-concatenacao>
@@ -118,28 +120,11 @@ Da menor para a maior precedencia nesta versao:
 
 2.6. Identificadores e literais
 
-<identificador> ::= <inicio-identificador> <continua-identificador>
-<continua-identificador> ::= <caractere-identificador> <continua-identificador> | ε
-<inicio-identificador> ::= <letra> | "_"
-<caractere-identificador> ::= <letra> | <digito> | "_"
-<numero> ::= <inteiro> | <inteiro> "." <digitos> | "." <digitos>
-<inteiro> ::= <digito> | <digito> <inteiro>
-<digitos> ::= <digito> | <digito> <digitos>
-<digito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
-<letra> ::= "a" | "b" | "c" | "d" | "e" | "f"
-          | "g" | "h" | "i" | "j" | "k" | "l"
-          | "m" | "n" | "o" | "p" | "q" | "r"
-          | "s" | "t" | "u" | "v" | "w" | "x"
-          | "y" | "z"
-          | "A" | "B" | "C" | "D" | "E" | "F"
-          | "G" | "H" | "I" | "J" | "K" | "L"
-          | "M" | "N" | "O" | "P" | "Q" | "R"
-          | "S" | "T" | "U" | "V" | "W" | "X"
-          | "Y" | "Z"
-<string> ::= STRING
+<identificador> ::= IDENTIFICADOR
 
-As strings podem conter caracteres comuns e escapes reconhecidos pelo
-lexico, sem aspa delimitadora nao escapada nem quebra de linha literal.
+<numero> ::= NUMERO_INTEIRO | NUMERO_DECIMAL
+
+<string> ::= STRING
 
 3. EXEMPLOS VALIDOS
 -------------------------------------------
