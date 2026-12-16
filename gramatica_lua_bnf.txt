@@ -84,13 +84,12 @@ que os valores usados no for sao numericos pertence a analise semantica.
 Da menor para a maior precedencia nesta versao:
 1. or
 2. and
-3. not
-4. operadores relacionais
-6. Concatenacao
-5. + e -
-6. * e /
-7. menos unario
-8. valores, identificadores e expressoes entre parenteses
+3. operadores relacionais
+4. concatenacao 
+5. adicao e subtracao 
+6. multiplicacao e divisao 
+7. operadores unarios 
+8. valores e expressoes entre parenteses
 
 <expressao> ::= <expressao-or>
 <expressao-or> ::= <expressao-and> <continua-or>
@@ -113,7 +112,6 @@ Da menor para a maior precedencia nesta versao:
 <continua-multiplicativa> ::= "*" <expressao-unaria> <continua-multiplicativa>
                             | "/" <expressao-unaria> <continua-multiplicativa>
                             | ε
-<expressao-unaria> ::= "-" <expressao-unaria> | <valor>
 
 <valor> ::= <numero> | <string> | <identificador> | "true" | "false"
           | "(" <expressao> ")" | <leitura> | <conversao-numerica>
