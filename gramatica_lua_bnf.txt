@@ -1,0 +1,223 @@
+GRAMATICA BNF — SUBCONJUNTO DA LINGUAGEM LUA (VERSAO 2)
+===============================================================
+
+1. ESCOPO E CONVENCOES
+---------------------
+Esta gramatica descreve um subconjunto didatico de Lua que contempla:
+variaveis, numeros, strings, entrada/saida, expressoes aritmeticas,
+relacionais e logicas, condicional if/else e os lacos while e for numerico.
+
+Nao e a gramatica completa de Lua. Ficam fora do escopo funcoes definidas
+pelo programador, tabelas (arrays/estruturas), classes, ponteiros,
+repeat-until, for generico, break e outros recursos avancados.
+
+CONVENCOES IMPORTANTES DE LUA:
+- Variaveis sao declaradas com local; nao se usa int ou float.
+- A leitura do teclado e feita com io.read().
+- A saida e feita com print().
+- if exige then e termina com end.
+- while e for numerico usam do e terminam com end.
+- O operador de diferenca e ~= (nao !=).
+- Os operadores logicos sao and, or e not.
+- O ponto e virgula e opcional.
+
+Na notacao abaixo, terminais aparecem entre aspas; nao terminais, entre
+< >; e ε representa uma sequencia vazia. Espacos, tabulacoes e quebras
+de linha entre tokens sao ignorados. Comentarios iniciados por -- sao
+ignorados pelo analisador lexico.
+
+2. GRAMATICA BNF — VERSAO PRINCIPAL (WHILE E FOR, SEM CONCATENACAO)
+------------------------------------------------------------------
+
+2.1. Programa e comandos
+
+<programa> ::= <bloco>
+<bloco> ::= <lista-comandos>
+<lista-comandos> ::= <comando> <lista-comandos> | ε
+
+<comando> ::= <comando-simples> <ponto-e-virgula-opcional>
+            | <condicional> <ponto-e-virgula-opcional>
+            | <repeticao> <ponto-e-virgula-opcional>
+
+<comando-simples> ::= <declaracao-local> | <atribuicao> | <saida>
+<ponto-e-virgula-opcional> ::= ";" | ε
+
+2.2. Variaveis, declaracao e atribuicao
+
+<declaracao-local> ::= "local" <identificador>
+                      | "local" <identificador> "=" <expressao>
+<atribuicao> ::= <identificador> "=" <expressao>
+
+A declaracao local pode ocorrer com ou sem valor inicial. Esta gramatica
+considera uma variavel por declaracao/atribuicao.
+
+2.3. Entrada e saida
+
+<saida> ::= "print" "(" ")"
+          | "print" "(" <lista-expressoes> ")"
+<lista-expressoes> ::= <expressao> <continua-lista-expressoes>
+<continua-lista-expressoes> ::= "," <expressao> <continua-lista-expressoes> | ε
+
+<leitura> ::= "io" "." "read" "(" ")"
+            | "io" "." "read" "(" <string> ")"
+<conversao-numerica> ::= "tonumber" "(" <leitura> ")"
+
+2.4. Estruturas de controle
+
+<condicional> ::= "if" <expressao> "then" <bloco> <parte-else> "end"
+<parte-else> ::= "else" <bloco> | ε
+
+<repeticao> ::= <repeticao-while> | <repeticao-for>
+
+<repeticao-while> ::= "while" <expressao> "do" <bloco> "end"
+
+<repeticao-for> ::= "for" <identificador> "=" <expressao> "," <expressao>
+                    <passo-for-opcional> "do" <bloco> "end"
+<passo-for-opcional> ::= "," <expressao> | ε
+
+O for desta gramatica e o for numerico de Lua. O primeiro valor define o
+inicio, o segundo define o limite e o terceiro (opcional) define o passo.
+Quando o passo e omitido, Lua utiliza o passo padrao 1. A verificacao de
+que os valores usados no for sao numericos pertence a analise semantica.
+
+2.5. Expressoes e precedencia de operadores
+
+Da menor para a maior precedencia nesta versao:
+1. or
+2. and
+3. not
+4. operadores relacionais
+5. + e -
+6. * e /
+7. menos unario
+8. valores, identificadores e expressoes entre parenteses
+
+<expressao> ::= <expressao-or>
+<expressao-or> ::= <expressao-and> <continua-or>
+<continua-or> ::= "or" <expressao-and> <continua-or> | ε
+<expressao-and> ::= <expressao-not> <continua-and>
+<continua-and> ::= "and" <expressao-not> <continua-and> | ε
+<expressao-not> ::= "not" <expressao-not> | <comparacao>
+<comparacao> ::= <expressao-aditiva> <continua-comparacao>
+<continua-comparacao> ::= <operador-relacional> <expressao-aditiva> | ε
+<operador-relacional> ::= "==" | "~=" | ">" | "<" | ">=" | "<="
+<expressao-aditiva> ::= <expressao-multiplicativa> <continua-aditiva>
+<continua-aditiva> ::= "+" <expressao-multiplicativa> <continua-aditiva>
+                     | "-" <expressao-multiplicativa> <continua-aditiva>
+                     | ε
+<expressao-multiplicativa> ::= <expressao-unaria> <continua-multiplicativa>
+<continua-multiplicativa> ::= "*" <expressao-unaria> <continua-multiplicativa>
+                            | "/" <expressao-unaria> <continua-multiplicativa>
+                            | ε
+<expressao-unaria> ::= "-" <expressao-unaria> | <valor>
+
+<valor> ::= <numero> | <string> | <identificador> | "true" | "false"
+          | "(" <expressao> ")" | <leitura> | <conversao-numerica>
+
+2.6. Identificadores e literais
+
+<identificador> ::= <inicio-identificador> <continua-identificador>
+<continua-identificador> ::= <caractere-identificador> <continua-identificador> | ε
+<inicio-identificador> ::= <letra> | "_"
+<caractere-identificador> ::= <letra> | <digito> | "_"
+<numero> ::= <inteiro> | <inteiro> "." <digitos> | "." <digitos>
+<inteiro> ::= <digito> | <digito> <inteiro>
+<digitos> ::= <digito> | <digito> <digitos>
+<digito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+<letra> ::= "a" | "b" | ... | "z" | "A" | "B" | ... | "Z"
+<string> ::= <cadeia-entre-aspas-duplas> | <cadeia-entre-aspas-simples>
+
+As strings podem conter caracteres comuns e escapes reconhecidos pelo
+lexico, sem aspa delimitadora nao escapada nem quebra de linha literal.
+
+3. EXEMPLOS VALIDOS PARA A VERSAO PRINCIPAL
+-------------------------------------------
+
+Exemplo 1 — while:
+local contador = 1
+while contador <= 5 do
+    print(contador)
+    contador = contador + 1
+end
+
+Exemplo 2 — for numerico sem passo explicito:
+for i = 1, 3 do
+    print(i)
+end
+
+Exemplo 3 — for numerico com passo explicito:
+for i = 10, 2, -2 do
+    print(i)
+end
+
+Exemplo 4 — combinacao de for, while e condicional:
+local limite = 3
+for i = 1, limite do
+    if i >= 2 then
+        print("Valor:", i)
+    else
+        print("Inicio")
+    end
+end
+
+Exemplo 5 — entrada, conversao, aritmetica e saida:
+local idade = tonumber(io.read())
+local proxima = idade + 1
+print("Idade seguinte:", proxima)
+
+4. EXEMPLO FORA DO ESCOPO DA VERSAO PRINCIPAL
+---------------------------------------------
+
+A concatenacao '..' nao esta incluida na versao principal desta BNF.
+Portanto, a expressao abaixo nao pertence a esta versao:
+
+print("Ola, " .. nome)
+
+Para aceitar concatenacao, use a BNF estendida na secao 5 e o script
+analisador_lexico_lua_estendido.py.
+
+5. EXTENSAO OPCIONAL DA BNF: CONCATENACAO DE STRINGS
+---------------------------------------------------
+
+Esta extensao mantem todas as producoes da versao principal, mas modifica
+a camada de comparacao das expressoes para incluir o operador Lua '..'.
+A concatenacao tem precedencia menor que + e -, mas maior que os
+operadores relacionais. Ela e associativa a direita.
+
+Substitua estas producoes da secao 2.5:
+
+<comparacao> ::= <expressao-aditiva> <continua-comparacao>
+<continua-comparacao> ::= <operador-relacional> <expressao-aditiva> | ε
+
+Pelas producoes estendidas:
+
+<comparacao> ::= <expressao-concatenacao> <continua-comparacao>
+<continua-comparacao> ::= <operador-relacional> <expressao-concatenacao> | ε
+<expressao-concatenacao> ::= <expressao-aditiva> <continua-concatenacao>
+<continua-concatenacao> ::= ".." <expressao-concatenacao> | ε
+
+O token '..' deve ser reconhecido como um unico OPERADOR_CONCATENACAO,
+e nao como dois tokens PONTO. A regra recursiva a direita representa a
+associatividade a direita do operador de concatenacao em Lua.
+
+Exemplos validos na versao estendida:
+
+local nome = "Ana"
+print("Ola, " .. nome .. "!")
+local mensagem = "Nota: " .. (8 + 2)
+
+6. OBSERVACOES SOBRE AS ETAPAS DO COMPILADOR
+--------------------------------------------
+
+1. O analisador lexico reconhece caracteres e produz tokens. Ele nao
+   verifica se a sequencia completa obedece a BNF.
+2. A analise sintatica deve validar a estrutura do for, while, if e das
+   expressoes de acordo com as producoes acima.
+3. A analise semantica deve verificar, entre outras coisas, se variaveis
+   foram declaradas e se as expressoes do for possuem valores numericos.
+4. O lexer principal reconhece for como palavra reservada, mas rejeita '..'
+   explicitamente porque a concatenacao esta apenas na extensao opcional.
+5. O lexer estendido reconhece '..' como um token unico. Ambos os lexers
+   reconhecem while e for numerico.
+
+FIM DO DOCUMENTO
