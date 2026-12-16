@@ -71,8 +71,8 @@ considera uma variavel por declaracao/atribuicao.
 <repeticao-while> ::= "while" <expressao> "do" <bloco> "end"
 
 <repeticao-for> ::= "for" <identificador> "=" <expressao> "," <expressao>
-                    <passo-for-opcional> "do" <bloco> "end"
-<passo-for-opcional> ::= "," <expressao> | ε
+                    <passo-for> "do" <bloco> "end"
+<passo-for> ::= "," <expressao> | ε
 
 O for desta gramatica e o for numerico de Lua. O primeiro valor define o
 inicio, o segundo define o limite e o terceiro (opcional) define o passo.
@@ -183,6 +183,19 @@ Exemplo 1 - Print sem parenteses:
 
 print"Ola, Mundo!"
 
+Exemplo 2 - Declaração de variavel com int:
 
+int idade = 20
 
+Exemplo 3 - Declaração de multiplas variaveis:
+
+local idade, pontos = 20, 100
+
+Exemplo 4 - Read() sem utilizar io:
+
+local nome = io.read()
+
+Exemplo 5 - Virgula sem expressão apos:
+
+print("Nome:", )
 
