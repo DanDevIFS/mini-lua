@@ -68,9 +68,3 @@ python -m pytest -v
 ```
 
 Os testes verificam palavras-chave, identificadores, números, strings, operadores, comentários, localização dos tokens, erros léxicos e criação do arquivo de saída.
-
-## Limites desta entrega
-
-Este pacote implementa a especificação BNF e o **analisador léxico**. Ele ainda não implementa analisador sintático, verificação semântica, tabela de símbolos nem geração de código. Portanto, o scanner identifica tokens, mas não garante que uma sequência completa de tokens obedeça à BNF. Essa validação será responsabilidade do parser.
-
-A compatibilidade de tipos, variáveis declaradas, divisão por zero e a validade numérica dos limites/passos de `para` também pertencem a uma etapa semântica futura.
