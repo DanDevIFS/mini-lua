@@ -1,6 +1,6 @@
-# Mini-Lua — compilador acadêmico (etapas léxica, sintática e semântica)
+# Mini-Lua — BNF e analisador léxico
 
-Projeto acadêmico de uma linguagem-fonte didática inspirada em Lua, com palavras-chave em português e blocos delimitados por `do`/`end`. O projeto contempla a gramática BNF, o analisador léxico, o parser com construção de AST e verificações semânticas básicas.
+Projeto acadêmico de uma linguagem-fonte didática inspirada em Lua, com palavras-chave em português e blocos `do`/`end`.
 
 ## Escopo da linguagem
 
