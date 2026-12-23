@@ -1,0 +1,2 @@
+-- Erro: leia exige um identificador entre parenteses.
+leia();

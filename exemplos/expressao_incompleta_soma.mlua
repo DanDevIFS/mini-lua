@@ -1,0 +1,2 @@
+-- Erro: o operador + nao possui expressao a direita.
+inteiro total = 10 + ;

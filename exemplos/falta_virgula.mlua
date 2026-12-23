@@ -1,0 +1,4 @@
+-- Erro: falta a virgula entre o inicio e o limite do PARA.
+para contador = 1 5 do
+    escreva(contador);
+end

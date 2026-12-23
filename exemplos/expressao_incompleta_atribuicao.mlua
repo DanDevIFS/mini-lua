@@ -1,0 +1,3 @@
+-- Erro: atribuicao sem valor/expressao depois do sinal =.
+inteiro idade = 20;
+idade = ;

@@ -1,0 +1,2 @@
+-- Erro: a Mini-Lua aceita uma variavel por declaracao.
+inteiro idade, pontos;

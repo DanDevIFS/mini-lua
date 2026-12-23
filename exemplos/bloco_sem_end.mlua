@@ -1,0 +1,4 @@
+-- Erro: o bloco ENQUANTO nao foi encerrado com END.
+inteiro contador = 0;
+enquanto contador < 3 do
+    contador = contador + 1;
