@@ -77,24 +77,4 @@ python -m pytest -v
 Os testes do parser e da semântica ficam em `tests/test_analisador_sintatico.py`.
 Os testes léxicos anteriores permanecem em `tests/test_analisador_lexico.py`.
 
-## Limites desta implementação
 
-- Não implementa funções definidas pelo programador, arrays, matrizes, tabelas,
-  classes, ponteiros, `break`, `repeat-until` ou `for` genérico.
-- Não há coerção implícita de `real` para `inteiro`.
-- A análise semântica verifica declaração e tipos, mas não faz análise de
-  inicialização em todos os caminhos de controle (definite assignment).
-- Os erros sintáticos são reportados um por vez; a recuperação após erro ainda
-  não está implementada.
-- Não há geração de código ou execução do programa nesta etapa.
-
-## Interface de integração
-
-```python
-from analisador_lexico import AnalisadorLexico
-from analisador_sintatico import Parser, AnalisadorSemantico
-
-tokens = AnalisadorLexico(codigo_fonte).analisar()
- ast = Parser(tokens).parse()
- erros_semanticos = AnalisadorSemantico().analisar(ast)
-```
