@@ -1,0 +1,9 @@
+-- Este exemplo passa pela analise lexica e sintatica,
+-- mas deve produzir erros na analise semantica.
+inteiro idade = "vinte";
+texto nome = "Ana";
+inteiro resultado = nome + 10;
+naoDeclarada = 5;
+se idade do
+    escreva("idade");
+end
