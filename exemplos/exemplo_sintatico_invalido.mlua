@@ -1,0 +1,5 @@
+-- Deve falhar na analise sintatica: falta DO depois da condicao.
+inteiro idade = 20;
+se idade >= 18
+    escreva("Maior de idade");
+end
